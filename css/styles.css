@@ -1,0 +1,53 @@
+/* Fondo con imagen + overlay azul */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    height: 100vh;
+
+    /* Imagen de fondo + overlay azul translúcido */
+    background-image: 
+        linear-gradient(rgba(19, 19, 232, 0.063), rgba(0, 0, 255, 0.151)),
+        url('../assets/fondo.png'); /* cambia la ruta a tu imagen */
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Contenedor de login */
+.login-container {
+    width: 350px;
+    padding: 30px;
+    background-color: rgba(255, 255, 255, 0.9); /* translúcido para ver fondo */
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+/* Inputs */
+input {
+    width: 90%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: 1px solid #0a78de;
+}
+
+/* Botón */
+button {
+    width: 95%;
+    padding: 10px;
+    background-color: #001f5b; /* azul marino */
+    color: #f1f3f8;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #003366;
+}

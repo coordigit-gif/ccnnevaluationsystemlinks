@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Main Portal - Evaluation System</title>
+  <link rel="stylesheet" href="css/main.css">
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script> 
+</head>
+<body>
+  <header class="header">
+    <h1>Tests Links</h1>
+    <img src="assets/flag.png" alt="School Flag" class="flag"> 
+  </header>
+
+  <div class="container">
+    <aside class="sidebar">
+      <button class="menu-btn" id="adultsBtn">Adults Program</button>
+      <button class="menu-btn" id="intensiveBtn">Intensive Program</button>
+    </aside>
+
+    <main class="main-content" id="contentArea">
+      <div class="welcome-card" id="welcomeCard">
+        <span class="welcome-card-icon">🔗</span>
+        <h2>Welcome to the Evaluation Portal</h2>
+        <p>Please select a program from the left sidebar to view the available testing links.</p>
+        <p style="margin-top: 20px; font-size: 0.9rem; color: #6c757d;">(Adults Program or Intensive Program)</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // --- FIREBASE CONFIG ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9oAPVLNngUyiifwOxwpUF-hgypNB10Ao",
+      authDomain: "esl-portal-3d18c.firebaseapp.com",
+      projectId: "esl-portal-3d18c",
+      databaseURL: "https://esl-portal-3d18c-default-rtdb.firebaseio.com", 
+      storageBucket: "esl-portal-3d18c.firebasestorage.app",
+      messagingSenderId: "573736771639",
+      appId: "1:573736771639:web:285a99f3632950e1555fb2"
+    };
+
+    if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+    const CHAR_REPLACE_KEY = 'link_char_to_replace';
+
+    // --- ACCESS CONTROL ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const portalStatusRef = firebase.database().ref('portal_status');
+        portalStatusRef.on('value', (snapshot) => {
+            const status = snapshot.val();
+            const isEnabled = status && status.access_enabled === true; 
+            if (!isEnabled) {
+                document.body.innerHTML = '<div style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100vh; background-color: #001F3F; color: white; text-align: center; font-family: sans-serif;"><h1>ACCESS DENIED</h1><p>The portal is currently disabled.</p></div>';
+            } else if (status && status.link_char_to_replace) {
+                localStorage.setItem(CHAR_REPLACE_KEY, status.link_char_to_replace);
+            }
+        });
+    });
+
+    // ==========================================
+    // === SECCIÓN DE ENLACES MANUALES ===
+    // ==========================================
+
+    // --- ADULTS PROGRAM ---
+    const adultsRL1 = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LIII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LIV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LVI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LVII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/L%20R%20I/LVIII/"
+    ];
+
+    const adultsRL2 = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/IL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/IIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/IIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/IVL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/VL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/VIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/VIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/C%20E%20P/L%20R%20II/VIIIL/"
+    ];
+
+    const adultsFirst = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LIII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LIV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LVI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LVII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LVIII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LIX/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LX/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LXI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LXII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LXIII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/M%20T/LXIV/"
+    ];
+
+    const adultsFinal = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/IL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/IIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/IIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/IVL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/VL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/VIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/VIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/VIIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/IXL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/XL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/XIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/XIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/XIIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/C%20E%20P/F%20T/XIVL/"
+    ];
+
+    // --- INTENSIVE PROGRAM ---
+    const intensiveRL1 = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/IL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/IIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/IIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/IVL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/VL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/VIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20I/VIIL/"
+    ];
+
+    const intensiveRL2 = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/IL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/IIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/IIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/IVL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/VL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/VIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20E2025/I%20E%20P/L%20R%20II/VIIL/"
+    ];
+
+    const intensiveFirst = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LIII/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LIV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LV/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LVI/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/M%20T%20A/LVII/"
+    ];
+
+    const intensiveFinal = [
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/IL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/IIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/IIIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/IVL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/VL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/VIL/",
+        "https://evaluaciones.ccnn.org.ni/Test/Adults%20S003%20G2025/I%20E%20P/F%20T%20A/VIIL/"
+    ];
+
+
+    // --- LÓGICA DE REEMPLAZO ---
+    function getModifiedLink(originalLink) {
+        const charToReplace = localStorage.getItem(CHAR_REPLACE_KEY) || 'G';
+        const originalCharMatch = originalLink.match(/([A-Z])2025/); 
+        const originalChar = originalCharMatch ? originalCharMatch[1] : 'G';
+        const regex = new RegExp(originalChar + '2025', 'g');
+        return originalLink.replace(regex, charToReplace + '2025');
+    }
+
+    // --- RENDERIZADO ---
+    document.getElementById('adultsBtn').addEventListener('click', () =>
+      renderContent('Adults Program', adultsRL1, adultsRL2, adultsFirst, adultsFinal)
+    );
+    document.getElementById('intensiveBtn').addEventListener('click', () =>
+      renderContent('Intensive Program', intensiveRL1, intensiveRL2, intensiveFirst, intensiveFinal)
+    );
+
+    function renderContent(title, rl1, rl2, first, final) {
+      const content = document.getElementById('contentArea');
+      
+      const createSection = (links, sectionTitle) => `
+        <section style="margin-bottom: 30px;">
+          <h3>${sectionTitle}</h3>
+          <div class="${links.length > 8 ? 'grid-7-cols' : 'grid-4-cols'}">
+            ${links.map((link, i) => `
+              <div class="card">
+                <p>Level ${i + 1}</p>
+                <button onclick="copyLink('${getModifiedLink(link)}')">Copy link</button>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+
+      content.innerHTML = `
+        <h2>${title}</h2>
+        ${createSection(rl1, 'Reading and Listening 1')}
+        ${createSection(rl2, 'Reading and Listening 2')}
+        ${createSection(first, 'First Term')}
+        ${createSection(final, 'Final Test')}
+      `;
+    }
+
+    function copyLink(link) {
+      navigator.clipboard.writeText(link).then(() => {
+        const tempAlert = document.createElement('div');
+        tempAlert.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background-color: #0056b3; color: white; padding: 10px 15px; border-radius: 8px; z-index: 1000; font-family: sans-serif;';
+        tempAlert.textContent = '✅ Link copied!';
+        document.body.appendChild(tempAlert);
+        setTimeout(() => tempAlert.remove(), 1500);
+      });
+    }
+  </script>
+</body>
+</html>

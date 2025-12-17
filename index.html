@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal - Settings</title>
+    <link rel="stylesheet" href="css/admin.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script> 
+</head>
+<body>
+
+<div class="admin-container">
+    <h1>Portal Administration Settings</h1>
+
+    <div class="setting-group">
+        <h3>1. Link Character Replacement</h3>
+        <p>This setting controls the character used for the current semester/year (e.g., changing 'G' to 'H' before 2025).</p>
+        
+        <div class="input-field">
+            <div style="flex-grow: 1;">
+                <label for="charFind">Character to Find (Current):</label>
+                <input type="text" id="charFind" value="G" readonly style="background-color: #f0f0f0;">
+            </div>
+            <div style="flex-grow: 1;">
+                <label for="charReplace">New Replacement Character:</label>
+                <input type="text" id="charReplace" maxlength="1" placeholder="G" required>
+            </div>
+            <button class="action-button" onclick="saveReplacementChar()">Save Character</button>
+        </div>
+        <p style="font-size: 0.85rem; color: #6c757d;">Example: Changing 'G' to 'H' will make all links use 'H2025' instead of 'G2025'.</p>
+    </div>
+
+    <div class="setting-group">
+        <h3>2. Main Page Access Control (main.html)</h3>
+        
+        <div class="toggle-wrapper">
+            <span class="toggle-label">Enable Access for Teachers:</span>
+            <label class="toggle-switch">
+                <input type="checkbox" id="accessToggle" onchange="toggleAccess()">
+                <span class="slider"></span>
+            </label>
+        </div>
+    </div>
+
+    <div id="statusMessage" class="status-message" style="display: none;"></div>
+</div>
+
+<script>
+    // 2. Configuración e Inicialización de Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9oAPVLNngUyiifwOxwpUF-hgypNB10Ao",
+      authDomain: "esl-portal-3d18c.firebaseapp.com",
+      projectId: "esl-portal-3d18c",
+      databaseURL: "https://esl-portal-3d18c-default-rtdb.firebaseio.com", 
+      storageBucket: "esl-portal-3d18c.firebasestorage.app",
+      messagingSenderId: "573736771639",
+      appId: "1:573736771639:web:285a99f3632950e1555fb2"
+    };
+
+    if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+    }
+
+    // Rutas de la base de datos
+    const ACCESS_REF = firebase.database().ref('portal_status/access_enabled');
+    const CHAR_REPLACE_REF = firebase.database().ref('portal_status/link_char_to_replace');
+    
+    // Variables locales para mensajes de estado (ya no se usan para la lógica principal)
+    const statusMessage = document.getElementById('statusMessage');
+    const ACCESS_KEY = 'access_enabled';
+    const CHAR_REPLACE_KEY = 'link_char_to_replace';
+
+
+    // 3. Inicializa la interfaz leyendo el estado global de Firebase
+    document.addEventListener('DOMContentLoaded', () => {
+        // Lee ambos estados con una sola llamada
+        firebase.database().ref('portal_status').once('value', (snapshot) => {
+            const status = snapshot.val();
+            
+            // 3.1 Inicializar Toggle de Acceso
+            // Lee el valor guardado en Firebase (por defecto, si no existe, es null/false)
+            const isEnabled = status && status.access_enabled === true;
+            document.getElementById('accessToggle').checked = isEnabled;
+            
+            // 3.2 Inicializar Carácter de Reemplazo
+            const currentReplace = status ? status.link_char_to_replace : '';
+            if (currentReplace) {
+                document.getElementById('charReplace').value = currentReplace;
+            } else {
+                // Si la base de datos está vacía, mostrar el carácter predeterminado 'G' en el campo de reemplazo
+                document.getElementById('charReplace').value = 'G';
+            }
+        });
+    });
+
+    function showStatus(message, isError = false) {
+        statusMessage.textContent = message;
+        statusMessage.className = `status-message ${isError ? 'status-error' : 'status-saved'}`;
+        statusMessage.style.display = 'block';
+        setTimeout(() => {
+            statusMessage.style.display = 'none';
+        }, 3000);
+    }
+
+    // 4. Escribe el Carácter de Reemplazo en Firebase (Global)
+    function saveReplacementChar() {
+        const charReplace = document.getElementById('charReplace').value.toUpperCase(); // Forzar mayúsculas
+
+        if (!charReplace || charReplace.length !== 1 || !/^[A-Z]$/.test(charReplace)) {
+            showStatus('Please enter a single uppercase letter (A-Z) for the replacement.', true);
+            return;
+        }
+
+        CHAR_REPLACE_REF.set(charReplace)
+            .then(() => {
+                showStatus(`Link character set to '${charReplace}' GLOBALLY.`);
+                // Opcional: Guardar en localStorage también para redundancia o tests
+                localStorage.setItem(CHAR_REPLACE_KEY, charReplace); 
+            })
+            .catch(error => {
+                showStatus('ERROR: Could not save character to Firebase. Check console/rules.', true);
+                console.error("Firebase Error:", error);
+            });
+    }
+
+    // 5. Escribe el Estado de Acceso en Firebase (Global)
+    function toggleAccess() {
+        const toggle = document.getElementById('accessToggle');
+        const isChecked = toggle.checked;
+
+        ACCESS_REF.set(isChecked)
+            .then(() => {
+                const statusText = isChecked ? 'ENABLED' : 'DISABLED';
+                showStatus(`Main page access is now ${statusText} GLOBALLY.`);
+                // Opcional: Guardar en localStorage también para redundancia o tests
+                localStorage.setItem(ACCESS_KEY, isChecked);
+            })
+            .catch(error => {
+                showStatus('ERROR: Could not update access status on Firebase. Check console/rules.', true);
+                console.error("Firebase Error:", error);
+                // Revertir el toggle si la actualización falla
+                document.getElementById('accessToggle').checked = !isChecked; 
+            });
+    }
+</script>
+</body>
+</html>
